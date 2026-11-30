@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 226" width="640" height="226" font-family="Segoe UI, Arial, sans-serif" font-size="11" role="img" aria-label="Cronograma por semanas">
+<defs><pattern id="ray" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="2"/></pattern></defs>
+<text x="211.8" y="20" text-anchor="middle">1</text>
+<line x1="200.0" y1="26" x2="200.0" y2="180" stroke="#ccc"/>
+<text x="235.2" y="20" text-anchor="middle">2</text>
+<line x1="223.5" y1="26" x2="223.5" y2="180" stroke="#ccc"/>
+<text x="258.8" y="20" text-anchor="middle">3</text>
+<line x1="247.0" y1="26" x2="247.0" y2="180" stroke="#ccc"/>
+<text x="282.2" y="20" text-anchor="middle">4</text>
+<line x1="270.5" y1="26" x2="270.5" y2="180" stroke="#ccc"/>
+<text x="305.8" y="20" text-anchor="middle">5</text>
+<line x1="294.0" y1="26" x2="294.0" y2="180" stroke="#ccc"/>
+<text x="329.2" y="20" text-anchor="middle">6</text>
+<line x1="317.5" y1="26" x2="317.5" y2="180" stroke="#ccc"/>
+<text x="352.8" y="20" text-anchor="middle">7</text>
+<line x1="341.0" y1="26" x2="341.0" y2="180" stroke="#ccc"/>
+<text x="376.2" y="20" text-anchor="middle">8</text>
+<line x1="364.5" y1="26" x2="364.5" y2="180" stroke="#ccc"/>
+<text x="399.8" y="20" text-anchor="middle">9</text>
+<line x1="388.0" y1="26" x2="388.0" y2="180" stroke="#ccc"/>
+<text x="423.2" y="20" text-anchor="middle">10</text>
+<line x1="411.5" y1="26" x2="411.5" y2="180" stroke="#ccc"/>
+<text x="446.8" y="20" text-anchor="middle">11</text>
+<line x1="435.0" y1="26" x2="435.0" y2="180" stroke="#ccc"/>
+<text x="470.2" y="20" text-anchor="middle">12</text>
+<line x1="458.5" y1="26" x2="458.5" y2="180" stroke="#ccc"/>
+<text x="493.8" y="20" text-anchor="middle">13</text>
+<line x1="482.0" y1="26" x2="482.0" y2="180" stroke="#ccc"/>
+<text x="517.2" y="20" text-anchor="middle">14</text>
+<line x1="505.5" y1="26" x2="505.5" y2="180" stroke="#ccc"/>
+<text x="540.8" y="20" text-anchor="middle">15</text>
+<line x1="529.0" y1="26" x2="529.0" y2="180" stroke="#ccc"/>
+<text x="564.2" y="20" text-anchor="middle">16</text>
+<line x1="552.5" y1="26" x2="552.5" y2="180" stroke="#ccc"/>
+<text x="587.8" y="20" text-anchor="middle">17</text>
+<line x1="576.0" y1="26" x2="576.0" y2="180" stroke="#ccc"/>
+<text x="611.2" y="20" text-anchor="middle">18</text>
+<line x1="599.5" y1="26" x2="599.5" y2="180" stroke="#ccc"/>
+<text x="10" y="20" font-weight="bold">Semana</text>
+<text x="10" y="49">Fase 0 · Levantamiento y accesos</text>
+<rect x="200.0" y="36" width="47.0" height="18" fill="#711610" stroke="#222"/>
+<text x="10" y="79">Fase 1 · Comedor con piloto</text>
+<rect x="247.0" y="66" width="141.0" height="18" fill="#711610" stroke="#222"/>
+<rect x="388.0" y="66" width="47.0" height="18" fill="url(#ray)" stroke="#222"/>
+<text x="10" y="109">Fase 2 · La Burra con piloto</text>
+<rect x="294.0" y="96" width="141.0" height="18" fill="#711610" stroke="#222"/>
+<rect x="435.0" y="96" width="47.0" height="18" fill="url(#ray)" stroke="#222"/>
+<text x="10" y="139">Fase 3 · Portal e identidad</text>
+<rect x="247.0" y="126" width="70.5" height="18" fill="#711610" stroke="#222"/>
+<rect x="317.5" y="126" width="23.5" height="18" fill="url(#ray)" stroke="#222"/>
+<text x="10" y="169">Fase 4 · Datos compartidos</text>
+<rect x="435.0" y="156" width="94.0" height="18" fill="#711610" stroke="#222"/>
+<rect x="529.0" y="156" width="94.0" height="18" fill="url(#ray)" stroke="#222"/>
+<rect x="10" y="192" width="18" height="12" fill="#711610" stroke="#222"/><text x="34" y="202">plazo mínimo</text>
+<rect x="130" y="192" width="18" height="12" fill="url(#ray)" stroke="#222"/><text x="154" y="202">holgura hasta el plazo máximo</text>
+<text x="630" y="202" text-anchor="end">Total: 14 a 18 semanas</text>
+</svg>

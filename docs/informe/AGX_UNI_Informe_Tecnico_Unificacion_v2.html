@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unificación de los servicios del estudiante en un solo portal</title><style>
+/* Hoja de estilo de los informes técnicos de AgentraX (derivada del informe UNI, 23-11-2026).
+   Sobria, A4, legible en blanco y negro. Sin logotipos. El color de acento lo pone
+   compilar_informe.py en --acento (por defecto azul pizarra neutro). */
+:root { --acento: #711610; --acento-suave: #e8edf3; }
+@page { size: A4; margin: 2.6cm 2cm 2.4cm 2cm; }
+html { font-family: "Segoe UI", system-ui, Arial, sans-serif; font-size: 10.3pt; color: #111; background: #fff; }
+body { margin: 0; line-height: 1.42; }
+/* Las tres primeras líneas del MD: # Título / **subtítulo** / Para: · Elaborado por: · Fecha: */
+h1 { font-size: 18pt; margin: 0 0 4pt; color: var(--acento); line-height: 1.2; }
+h1 + p { font-size: 11.5pt; margin: 0 0 4pt; }
+h1 + p + p { color: #444; font-size: 9.5pt; border-bottom: 1.5pt solid var(--acento); padding-bottom: 6pt; margin-bottom: 10pt; }
+h2 { font-size: 13pt; margin: 14pt 0 5pt; color: var(--acento); break-after: avoid; }
+h3 { font-size: 11pt; margin: 10pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+li { margin-bottom: 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 9pt; break-inside: avoid; }
+th, td { border: 0.6pt solid #888; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+th { background: #eee; }
+tr { break-inside: avoid; }
+figure { margin: 6pt 0 10pt; break-inside: avoid; text-align: center; }
+figure svg, figure img { width: 100%; max-width: 16cm; height: auto; }
+figcaption { font-size: 8.8pt; color: #333; margin-top: 3pt; }
+blockquote { margin: 4pt 0 8pt; padding: 4pt 8pt; border-left: 3pt solid #c58a00; background: #fff7e0; font-size: 9.5pt; }
+.url { overflow-wrap: anywhere; word-break: break-all; font-size: 8.5pt; }
+</style></head>
+<body><h1>Unificación de los servicios del estudiante en un solo portal</h1>
+<p><strong>Informe técnico de prefactibilidad: Comedor UNI, La Burra UNI, INTRALU y Mesa de Partes Virtual</strong></p>
+<p>Para: Universidad Nacional de Ingeniería · Elaborado por: AgentraX · Fecha: 23 de noviembre de 2026</p>
+<h2>1. Resumen para la decisión</h2>
+<p><strong>Qué se pidió.</strong> Integrar en uno solo los cuatro servicios del estudiante: los dos prototipos presentados (Comedor UNI y La Burra UNI) y dos sistemas que la universidad ya usa, el portal del alumno INTRALU y la Mesa de Partes Virtual. Si la integración completa no fuera posible, presentar una alternativa.</p>
+<p><strong>Respuesta.</strong> Sí es posible unificar. La unificación se propone en tres niveles. Cada nivel es útil por sí mismo, de modo que la universidad puede empezar sin esperar el siguiente.</p>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Qué ve el estudiante</th>
+<th>Qué se necesita de la universidad</th>
+<th>Situación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Acceso único</td>
+<td>Un portal con los cuatro servicios</td>
+<td>Nada</td>
+<td>Ya se muestra en el prototipo (sección 2)</td>
+</tr>
+<tr>
+<td>2. Misma identidad institucional</td>
+<td>El portal, el Comedor y La Burra aceptan la cuenta institucional. La reutilización de la sesión de INTRALU debe ser confirmada por la OTI (la oficina de tecnologías de la información de la universidad)</td>
+<td>Registrar la aplicación y confirmar la configuración institucional de identidad</td>
+<td>Viable a corto plazo; la sesión única está por confirmar</td>
+</tr>
+<tr>
+<td>3. Datos compartidos</td>
+<td>Solo reserva quien es alumno activo; el estado de sus trámites aparece como aviso en el portal</td>
+<td>Un servicio de consulta del padrón de alumnos (DIRCE, la Dirección de Registro Central y Estadística) y otro, de solo lectura, del estado de los trámites (OTI)</td>
+<td>Viable; el plazo depende de la universidad</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recomendación.</strong> Empezar por los niveles 1 y 2 junto con la puesta en operación del Comedor y La Burra, y abrir el nivel 3 cuando las oficinas dueñas de los datos entreguen los servicios de consulta. No se recomienda rehacer INTRALU ni la Mesa de Partes dentro del sistema nuevo. Si la universidad no puede abrir servicios de consulta, el padrón se carga por archivo cifrado de forma periódica y la Mesa de Partes se abre por enlace.</p>
+<p><strong>Plazo y costo de operación.</strong> La puesta en marcha completa toma de 14 a 18 semanas, con fases que avanzan en paralelo, siempre que la universidad entregue a tiempo las reglas operativas, los accesos y los servicios de consulta (sección 7). La infraestructura en la nube cuesta entre USD 39 y USD 213 (dólares estadounidenses) al mes para el piloto y la producción básica (sección 8). La producción con alta disponibilidad se dimensiona con la OTI cuando se definan sus requisitos de continuidad.</p>
+<p><strong>Qué se necesita para empezar.</strong> Un responsable técnico por oficina (OTI, DIRCE, Bienestar Universitario y el Área de Transporte), el registro de la aplicación en la cuenta institucional de Google, usuarios y un ambiente de pruebas, las reglas de operación del piloto y la confirmación del Oficial de Datos Personales sobre el lugar de alojamiento (sección 10).</p>
+<h2>2. Lo avanzado: el prototipo presentado</h2>
+<p>El prototipo es una aplicación web navegable de solo pantalla. Funciona en el navegador, sin servidor ni base de datos, y con datos simulados rotulados en cada pantalla. Ningún dato corresponde a personas reales y no se usan logotipos oficiales. Su propósito es validar los flujos con las oficinas usuarias antes de construir la versión en operación.</p>
+<p>El prototipo reúne en un solo portal cuatro servicios: dos módulos nuevos que se pueden recorrer (Comedor UNI y La Burra UNI) y dos sistemas existentes de la universidad que se presentan como integración propuesta (INTRALU y la Mesa de Partes Virtual). Cada módulo tiene vistas por perfil: estudiante, operador de puerta, conductor y administración.</p>
+<h3>2.1 Portal único</h3>
+<ul>
+<li><strong>Portada.</strong> Título «Los servicios del estudiante, en un solo portal» y una franja «Sesión de demostración · cuenta institucional» con un estudiante de muestra. No hay formulario de ingreso: el prototipo representa la sesión ya iniciada con la cuenta institucional.</li>
+<li><strong>Cuatro tarjetas.</strong> Comedor UNI y La Burra UNI, con el distintivo «Demostración navegable», abren cada módulo. INTRALU y la Mesa de Partes Virtual, con el distintivo «Integración propuesta», abren una ficha que explica cómo se conectan.</li>
+<li><strong>Bloque «Cómo se unen».</strong> Resume los tres niveles de la sección 4 e indica que el prototipo muestra el nivel 1 y que los niveles 2 y 3 dependen de los accesos que entregue la universidad.</li>
+</ul>
+<h3>2.2 Comedor UNI</h3>
+<ul>
+<li><strong>Reserva (estudiante).</strong> Menú del día con información nutricional de muestra y raciones disponibles. Reserva en tres pasos: modalidad (en el comedor o para llevar, del mismo total de raciones), turno según su capacidad libre y confirmación. Entrega un código QR de la reserva y habilita el carnet de muestra con código de barras.</li>
+<li><strong>Terminal de puerta (operador).</strong> Lee el carnet o el código de la reserva, con lector o escribiendo el código. Responde «VÁLIDA», con nombre, turno y modalidad, o «YA UTILIZADA» si esa persona ya recibió su ración en el servicio. Muestra en vivo las raciones entregadas, retenidas y disponibles, e ignora las lecturas idénticas repetidas en menos de 0,4 segundos.</li>
+<li><strong>Centro de control (administración).</strong> Raciones planificadas, retenidas, entregadas, disponibles, canceladas y no recogidas, sobre el mismo total; avance, distribución por horario y modalidad, y bitácora de intentos. Simula el vencimiento de una reserva no recogida, que libera la ración y avisa a los estudiantes, y dos personas que piden la última ración a la vez, de las que solo una la obtiene.</li>
+<li><strong>Otras pantallas de administración.</strong> Servicios y cupos (servicios del día, turnos y capacidad); analítica ilustrativa rotulada como simulación; menús por fecha (calendario de lunes a sábado con estados «Borrador», «Programado», «Publicado» y «Servido»); y no recogidos (justificación o «Sin justificar», reincidencia del mes y acciones «Aceptar justificación» o «Registrar falta»).</li>
+</ul>
+<h3>2.3 La Burra UNI</h3>
+<ul>
+<li><strong>«¿Dónde está mi Burra?» (estudiante).</strong> Cuatro rutas (Carabayllo, Puente Piedra, San Juan de Lurigancho y Villa El Salvador) sobre calles reales de Lima, con buses en movimiento simulado. Próximo bus y tiempo estimado al paradero favorito; avisos con campana (fallas, reemplazos y respuestas del conductor) y avisos de paradero sin chat: «Estoy en el paradero» y «Estoy llegando».</li>
+<li><strong>Cabina del conductor (conductor).</strong> Botón grande para reportar una falla en dos toques, que abre una incidencia para Transporte y avisa a los estudiantes de la ruta. Bloque «Paraderos» con respuestas de un toque: «Llego en 2 min», «Bus lleno» y «Desvío». Inicio de turno en cuatro pasos y cierre con horómetro, combustible y novedades. La lista de chequeo tiene siete ítems, tres críticos (frenos, luces y llantas): si uno queda observado, la unidad se bloquea con el mensaje «Unidad bloqueada: avisa a Transporte» y no se puede iniciar el viaje.</li>
+<li><strong>Centro de control (Transporte).</strong> Indicadores, mapa con las cuatro rutas y las nueve unidades, y bandeja de incidencias (abierta, en revisión, resuelta). Asignación de un bus de reemplazo con aviso a los estudiantes, historial con actor y hora, y simulación de retraso, pérdida de señal y suspensión de ruta. Un bus que deja de transmitir más de 120 segundos se muestra «sin señal».</li>
+<li><strong>Indicadores, y flota y mantenimiento (Transporte).</strong> Indicadores rotulados como simulados y tabla por unidad con horómetro, próximo mantenimiento («Al día», «Vence pronto» o «Vencido»), último chequeo y consumo de combustible, rotulada «Datos de ejemplo», con el filtro «Solo alertas».</li>
+</ul>
+<p><strong>Regla de seguridad de la cabina en la versión en operación.</strong> Por seguridad, las acciones manuales de la cabina se realizan únicamente con la unidad detenida. Durante el movimiento se muestran los datos operativos, pero se bloquean las interacciones que puedan distraer al conductor. Esta regla se incorpora en la versión en operación; el prototipo todavía no la aplica.</p>
+<h3>2.4 INTRALU y Mesa de Partes Virtual: integración propuesta</h3>
+<p>El prototipo no reproduce las pantallas de estos sistemas ni se conecta con ellos. Cada uno tiene una ficha con el distintivo «Integración propuesta — no es una pantalla del sistema real», que contiene:</p>
+<ul>
+<li><strong>Vista de muestra</strong>, con el distintivo «Datos simulados · no es la pantalla real del sistema». En INTRALU: la tarjeta del estudiante de muestra con «Condición: alumno activo» y los accesos «Control de matrícula» y «Récord de notas», que se abrirían en INTRALU con la misma identidad institucional. En la Mesa de Partes: tres trámites de muestra con los estados «Recibido», «En evaluación» y «Atendido», como llegarían en forma de aviso al portal.</li>
+<li><strong>Botón «Ir al sitio oficial»</strong>, que abre el sistema real de la universidad en otra pestaña.</li>
+<li><strong>Tres bloques</strong>: cómo se entra hoy, qué cambia con el portal único y qué se necesita de la universidad.</li>
+</ul>
+<h3>2.5 Qué es simulado hoy y cómo sería en la versión en operación</h3>
+<ul>
+<li><strong>Datos.</strong> <em>Prototipo:</em> Estudiantes, menús, cifras nutricionales, raciones, horarios y unidades de muestra, rotulados como simulados. <em>Versión en operación:</em> Datos reales: proyección mínima del padrón de alumnos (sección 4.3), reglas del comedor aprobadas por Bienestar Universitario, y rutas, paraderos y flota entregados por el Área de Transporte.</li>
+<li><strong>Conteo y concurrencia.</strong> <em>Prototipo:</em> El estado se guarda en el navegador de cada equipo. «Dos personas a la vez» se ilustra con una simulación de la regla. <em>Versión en operación:</em> Una base de datos central lleva el conteo único de raciones e impide, en operación con conexión, que dos personas obtengan la última ración a la vez o que una persona reciba dos raciones en el mismo servicio.</li>
+<li><strong>Posición de los buses.</strong> <em>Prototipo:</em> recorrido simulado con reloj acelerado; teselas públicas de OpenStreetMap y fondo neutro si no cargan. <em>Versión en operación:</em> ubicación desde el celular del conductor, que se valida en el piloto, o desde una aplicación móvil o un equipo GPS fijo si se requiere rastreo permanente (sección 5); el mapa muestra la hora de la última posición y el estado «sin señal» cuando vence; proveedor de mapas con condiciones de servicio.</li>
+<li><strong>Ingreso.</strong> <em>Prototipo:</em> Sin ingreso: sesión de muestra y cambio de perfil con un selector visible. <em>Versión en operación:</em> Cuenta institucional de Google (nivel 2), con permisos por perfil revisados en el servidor.</li>
+<li><strong>Lector de carnet y código de reserva.</strong> <em>Prototipo:</em> Carnet de muestra con código de barras y código escrito a mano; el formato del código es una convención de la demostración. <em>Versión en operación:</em> Lector de código de barras estándar en la puerta, con el formato oficial del carnet. La terminal puede atender temporalmente en modo degradado con reservas previamente sincronizadas. Al reconectarse, envía las entregas pendientes y aplica la política de conciliación aprobada para el piloto.</li>
+<li><strong>Avisos.</strong> <em>Prototipo:</em> Solo en la pantalla del mismo navegador. <em>Versión en operación:</em> Los avisos se muestran siempre en una bandeja interna del portal. Cuando el dispositivo y el navegador lo permitan y el usuario conceda autorización, también se envían como notificación web. Los avisos importantes pueden enviarse por correo institucional como canal alternativo.</li>
+<li><strong>INTRALU y Mesa de Partes.</strong> <em>Prototipo:</em> Ficha y vista de muestra estática; enlace al sitio oficial. <em>Versión en operación:</em> Misma identidad institucional para INTRALU (nivel 2), con la reutilización de la sesión por confirmar con la OTI; consulta del padrón y del estado de los trámites (nivel 3). La Mesa de Partes conserva su mecanismo actual de ingreso.</li>
+</ul>
+<p><strong>Base técnica del prototipo.</strong> Está construido con tecnologías web de uso extendido (Next.js y React; los mapas, con Leaflet). Separa las pantallas de las reglas del negocio, y esas reglas tienen pruebas automáticas. En la versión en operación se conservan las pantallas y las reglas, y se reemplazan los datos de muestra por la base de datos central y las conexiones reales (sección 5).</p>
+<h2>3. Qué se unifica: los cuatro servicios hoy</h2>
+<table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Quién lo opera</th>
+<th>Cómo se entra hoy</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portal del alumno INTRALU (alumnos.uni.edu.pe): matrícula y récord de notas</td>
+<td>Dirección de Registro Central y Estadística (DIRCE)</td>
+<td>Código UNI y contraseña, o cuenta institucional de Google</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Mesa de Partes Virtual (sgduni.uni.edu.pe): trámites y expedientes</td>
+<td>La OTI desarrolla y mantiene el sistema; la Unidad de Trámite Documentario de Secretaría General opera el proceso</td>
+<td>Usuario con DNI, carné de extranjería o RUC, validado por correo</td>
+<td>En uso</td>
+</tr>
+<tr>
+<td>Comedor UNI: reserva y entrega de raciones</td>
+<td>Dirección de Bienestar Universitario (por confirmar)</td>
+<td>En el prototipo, sin ingreso; en operación, con la cuenta institucional</td>
+<td>Prototipo navegable</td>
+</tr>
+<tr>
+<td>La Burra UNI: buses en vivo, avisos y fallas</td>
+<td>Área de Transporte de la Unidad de Servicios Generales (por confirmar)</td>
+<td>En el prototipo, sin ingreso; en operación, con la cuenta institucional</td>
+<td>Prototipo navegable</td>
+</tr>
+</tbody>
+</table>
+<p>Por confirmar con la OTI: qué oficina opera el servicio de comedor y será el área usuaria del Comedor UNI, y si es la Dirección de Bienestar Universitario (sección 10.2).</p>
+<p>Los dos sistemas existentes tienen valor administrativo propio. La Mesa de Partes Virtual está regulada por la Directiva N.° 001-2023-SG/UNI y ofrece firma digital, código de verificación y expediente digital. INTRALU es la vía oficial de consulta académica del alumno. Por eso la propuesta los conecta y no los sustituye.</p>
+<h2>4. Alternativas de unificación</h2>
+<h3>4.1 Nivel 1: acceso único</h3>
+<p>Un solo portal reúne los cuatro servicios. El Comedor y La Burra se abren dentro del portal; INTRALU y la Mesa de Partes se abren desde él como accesos directos. No exige nada a la universidad y ya se muestra en el prototipo.</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" font-family="Segoe UI, Arial, sans-serif" font-size="12" role="img" aria-label="Nivel 1: un portal con los cuatro servicios">
+  <defs>
+    <marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <rect x="10" y="80" width="110" height="40" rx="6" fill="#fff" stroke="#222"/>
+  <text x="65" y="104" text-anchor="middle">Estudiante</text>
+  <line x1="120" y1="100" x2="188" y2="100" stroke="#222" marker-end="url(#f1)"/>
+  <rect x="190" y="70" width="150" height="60" rx="6" fill="#f2e7e7" stroke="#711610" stroke-width="2"/>
+  <text x="265" y="96" text-anchor="middle" font-weight="bold">Portal del estudiante</text>
+  <text x="265" y="114" text-anchor="middle" font-size="11">una sola dirección web</text>
+  <line x1="340" y1="90" x2="418" y2="35" stroke="#222" marker-end="url(#f1)"/>
+  <line x1="340" y1="96" x2="418" y2="80" stroke="#222" marker-end="url(#f1)"/>
+  <line x1="340" y1="104" x2="418" y2="125" stroke="#222" stroke-dasharray="5 4" marker-end="url(#f1)"/>
+  <line x1="340" y1="110" x2="418" y2="170" stroke="#222" stroke-dasharray="5 4" marker-end="url(#f1)"/>
+  <rect x="420" y="15" width="210" height="36" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="525" y="38" text-anchor="middle">Comedor UNI (módulo nuevo)</text>
+  <rect x="420" y="62" width="210" height="36" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="525" y="85" text-anchor="middle">La Burra UNI (módulo nuevo)</text>
+  <rect x="420" y="107" width="210" height="36" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="525" y="130" text-anchor="middle">INTRALU (enlace)</text>
+  <rect x="420" y="152" width="210" height="36" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="525" y="175" text-anchor="middle">Mesa de Partes Virtual (enlace)</text>
+</svg>
+<figcaption>Figura 1. Nivel 1: un portal con los cuatro servicios. Línea continua: módulo nuevo; línea punteada: enlace a un sistema existente.</figcaption></figure>
+<h3>4.2 Nivel 2: misma identidad institucional</h3>
+<p>El estudiante utiliza su cuenta institucional de Google para ingresar al portal, al Comedor y a La Burra. INTRALU también admite esa identidad, pero la OTI debe confirmar si los sistemas pueden reutilizar una sesión activa o si cada uno solicitará autenticación por separado. La Mesa de Partes conserva su mecanismo actual porque atiende también a personas externas, con DNI o RUC.</p>
+<p>Se usa el protocolo OpenID Connect, el estándar con el que Google confirma a otra aplicación la identidad de quien inició sesión, sin que esa aplicación vea la contraseña. La oficina que administra la cuenta institucional de Google registra la aplicación nueva y confirma la configuración institucional de identidad. Ese registro no cambia INTRALU ni habilita por sí solo una sesión compartida con INTRALU.</p>
+<p>El sistema nuevo aceptará solo cuentas del dominio de la universidad y comprobará en su propio servidor cada credencial que reciba de Google, como lo recomienda Google.</p>
+<p>Por confirmar con la OTI: qué oficina administra la cuenta institucional de Google y puede registrar la aplicación nueva; qué dominio de correo tienen hoy los alumnos y si se puede distinguir pregrado, posgrado y docentes; y si INTRALU y el portal pueden reutilizar una sesión activa (sección 10.2).</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 210" font-family="Segoe UI, Arial, sans-serif" font-size="12" role="img" aria-label="Nivel 2: misma identidad institucional para el portal, el Comedor y La Burra">
+  <defs>
+    <marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <rect x="10" y="85" width="100" height="40" rx="6" fill="#fff" stroke="#222"/>
+  <text x="60" y="109" text-anchor="middle">Estudiante</text>
+  <line x1="110" y1="105" x2="158" y2="105" stroke="#222" marker-end="url(#f2)"/>
+  <rect x="160" y="70" width="170" height="70" rx="6" fill="#f2e7e7" stroke="#711610" stroke-width="2"/>
+  <text x="245" y="96" text-anchor="middle" font-weight="bold">Cuenta institucional</text>
+  <text x="245" y="112" text-anchor="middle" font-weight="bold">de Google</text>
+  <text x="245" y="129" text-anchor="middle" font-size="11">misma identidad institucional</text>
+  <line x1="330" y1="88" x2="418" y2="32" stroke="#222" marker-end="url(#f2)"/>
+  <line x1="330" y1="98" x2="418" y2="76" stroke="#222" marker-end="url(#f2)"/>
+  <line x1="330" y1="108" x2="418" y2="120" stroke="#222" marker-end="url(#f2)"/>
+  <line x1="330" y1="120" x2="418" y2="164" stroke="#222" stroke-dasharray="5 4" marker-end="url(#f2)"/>
+  <rect x="420" y="14" width="210" height="34" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="525" y="36" text-anchor="middle">Portal del estudiante</text>
+  <rect x="420" y="58" width="210" height="34" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="525" y="80" text-anchor="middle">Comedor UNI</text>
+  <rect x="420" y="102" width="210" height="34" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="525" y="124" text-anchor="middle">La Burra UNI</text>
+  <rect x="420" y="146" width="210" height="34" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="525" y="163" text-anchor="middle">INTRALU (admite esta identidad)</text>
+  <text x="525" y="176" text-anchor="middle" font-size="10">sesión única: por confirmar (OTI)</text>
+  <text x="630" y="202" text-anchor="end" font-size="11">Mesa de Partes Virtual: conserva su mecanismo actual y se abre por enlace</text>
+</svg>
+<figcaption>Figura 2. Nivel 2: la misma identidad institucional da acceso al portal y a los módulos nuevos; la sesión compartida con INTRALU está por confirmar.</figcaption></figure>
+<h3>4.3 Nivel 3: datos compartidos</h3>
+<p>El Comedor y La Burra consultan el padrón académico para saber si la persona es alumno activo, su código y su facultad. Así, solo reserva quien está matriculado, y el carnet y el código salen del padrón en lugar de digitarse. El portal consulta además el estado de los trámites del usuario en la Mesa de Partes y lo muestra como aviso.</p>
+<p>El sistema nuevo no modifica los sistemas fuente. Consulta el padrón y conserva únicamente una proyección mínima de los datos necesarios para comprobar la condición del alumno y aplicar las reglas del servicio. La universidad aprobará los campos, la frecuencia de actualización, el tiempo de retención y el procedimiento de eliminación. Cada dato conservado registra su fuente y su fecha de actualización, y no se copian nombres, documentos ni otros datos que no sean indispensables.</p>
+<p>Un servicio de consulta es una conexión técnica por la que un sistema pregunta un dato a otro y recibe solo la respuesta. La opción preferente es un servicio de consulta institucional, autenticado y versionado. Si DIRCE no puede ofrecerlo, podrá evaluarse una réplica o vista controlada de solo lectura, limitada a los campos autorizados y accesible mediante una cuenta técnica exclusiva, con restricción de red, registro de consultas, sin permisos de escritura y con un responsable institucional definido. Como alternativa de contingencia se utilizará un archivo cifrado (sección 4.5).</p>
+<p>Por confirmar con la OTI: si DIRCE puede ofrecer el servicio de consulta del padrón, o en su defecto la réplica o vista controlada, y si la Mesa de Partes puede ofrecer una consulta del estado de los trámites de un usuario, y en qué plazo. De la respuesta depende el inicio de la Fase 4 (sección 7).</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 222" font-family="Segoe UI, Arial, sans-serif" font-size="12" role="img" aria-label="Nivel 3: el Comedor y La Burra consultan el padrón; el portal muestra el estado de los trámites">
+  <defs>
+    <marker id="f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <rect x="10" y="20" width="200" height="62" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="110" y="44" text-anchor="middle" font-weight="bold">Padrón académico (DIRCE)</text>
+  <text x="110" y="62" text-anchor="middle" font-size="11">servicio de consulta autenticado</text>
+  <rect x="10" y="118" width="200" height="62" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="110" y="142" text-anchor="middle" font-weight="bold">Trámites (Mesa de Partes, OTI)</text>
+  <text x="110" y="160" text-anchor="middle" font-size="11">consulta de solo lectura</text>
+  <line x1="210" y1="45" x2="418" y2="35" stroke="#222" marker-end="url(#f3)"/>
+  <line x1="210" y1="58" x2="418" y2="85" stroke="#222" marker-end="url(#f3)"/>
+  <text x="315" y="30" text-anchor="middle" font-size="11">¿alumno activo?, código, facultad</text>
+  <line x1="210" y1="150" x2="418" y2="150" stroke="#222" marker-end="url(#f3)"/>
+  <text x="315" y="142" text-anchor="middle" font-size="11">estado de sus trámites</text>
+  <rect x="420" y="18" width="210" height="34" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="525" y="40" text-anchor="middle">Comedor UNI: solo reserva el activo</text>
+  <rect x="420" y="68" width="210" height="34" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="525" y="90" text-anchor="middle">La Burra UNI: carnet desde el padrón</text>
+  <rect x="420" y="133" width="210" height="34" rx="6" fill="#f2e7e7" stroke="#711610" stroke-width="2"/>
+  <text x="525" y="155" text-anchor="middle">Portal: aviso del trámite</text>
+  <text x="320" y="196" text-anchor="middle" font-size="11">Los sistemas fuente no se modifican. El portal conserva solo los datos mínimos autorizados</text>
+  <text x="320" y="212" text-anchor="middle" font-size="11">y registra cuándo fueron actualizados.</text>
+</svg>
+<figcaption>Figura 3. Nivel 3: los sistemas fuente no se modifican. El portal conserva solo los datos mínimos autorizados y registra cuándo fueron actualizados.</figcaption></figure>
+<h3>4.4 Alternativas que no se recomiendan como punto de partida</h3>
+<table>
+<thead>
+<tr>
+<th>Alternativa</th>
+<th>Por qué no se recomienda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rehacer INTRALU o la Mesa de Partes dentro del sistema nuevo</td>
+<td>Duplicaría sistemas con valor legal (firma digital, expediente, récord académico). El plazo y el riesgo serían altos y la universidad tendría que mantener dos sistemas para lo mismo.</td>
+</tr>
+<tr>
+<td>Leer las pantallas de INTRALU o de la Mesa de Partes de forma automática, sin un servicio autorizado</td>
+<td>Sería frágil: cualquier cambio de pantalla lo detiene. Exigiría manejar contraseñas de los alumnos sin base legal (Ley N.° 29733) y podría exceder el acceso autorizado que sanciona la Ley N.° 30096.</td>
+</tr>
+<tr>
+<td>Conectarse directamente a la base de datos de DIRCE</td>
+<td>Acoplaría el sistema nuevo a la estructura interna de esa base y aumentaría el impacto de cualquier cambio en ella. Por eso la vista controlada solo se evalúa si no hay servicio de consulta (sección 4.3).</td>
+</tr>
+</tbody>
+</table>
+<h3>4.5 Alternativa si la universidad no puede abrir servicios de consulta</h3>
+<p>DIRCE exporta el padrón de alumnos activos en un archivo cifrado, con frecuencia diaria o semanal, y el sistema nuevo lo carga con los campos autorizados. El Comedor y La Burra cumplen así el nivel 3 con un día o una semana de desfase. La Mesa de Partes se mantiene como enlace desde el portal. Esta alternativa permite iniciar el piloto aunque los servicios de consulta tarden.</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 130" font-family="Segoe UI, Arial, sans-serif" font-size="12" role="img" aria-label="Alternativa sin servicios: carga periódica del padrón por archivo">
+  <defs>
+    <marker id="f4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <rect x="10" y="20" width="150" height="50" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="85" y="42" text-anchor="middle" font-weight="bold">DIRCE</text>
+  <text x="85" y="59" text-anchor="middle" font-size="11">exporta el padrón</text>
+  <line x1="160" y1="45" x2="223" y2="45" stroke="#222" marker-end="url(#f4)"/>
+  <rect x="225" y="20" width="170" height="50" rx="6" fill="#fff" stroke="#222"/>
+  <text x="310" y="42" text-anchor="middle">Archivo cifrado</text>
+  <text x="310" y="59" text-anchor="middle" font-size="11">diario o semanal</text>
+  <line x1="395" y1="45" x2="458" y2="45" stroke="#222" marker-end="url(#f4)"/>
+  <rect x="460" y="20" width="170" height="50" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="545" y="42" text-anchor="middle">Comedor y La Burra</text>
+  <text x="545" y="59" text-anchor="middle" font-size="11">conservan solo lo autorizado</text>
+  <text x="320" y="105" text-anchor="middle" font-size="11">Mesa de Partes Virtual: acceso por enlace desde el portal, sin conexión de datos.</text>
+</svg>
+<figcaption>Figura 4. Alternativa sin servicios de consulta: carga periódica del padrón por archivo cifrado.</figcaption></figure>
+<h2>5. Arquitectura propuesta</h2>
+<p>La arquitectura del Comedor y La Burra se resume en siete decisiones:</p>
+<ul>
+<li><strong>Una sola aplicación web instalable</strong> para todos los perfiles: estudiante, puerta del comedor, conductor, Bienestar Universitario y Transporte. Se abre desde el navegador o se instala en el celular sin pasar por tiendas de aplicaciones.</li>
+<li><strong>Una base de datos central</strong> que lleva el conteo único de raciones. En operación con conexión, impide que dos personas obtengan la última ración a la vez y que una persona reciba dos raciones en el mismo servicio.</li>
+<li><strong>Puerta tolerante a cortes breves de red</strong>: la terminal conserva temporalmente las reservas previamente sincronizadas y registra cada entrega con un identificador único. Durante el corte opera en modo degradado, bajo límites acordados con Bienestar Universitario. Al recuperar la conexión, envía las operaciones pendientes y presenta para revisión cualquier conflicto. El código QR de la reserva va firmado, tiene vencimiento y no contiene datos personales visibles.</li>
+<li><strong>Seguimiento de buses por etapas</strong>: el piloto evaluará el envío de ubicación desde el celular del conductor mientras la aplicación se encuentre activa. Se medirán continuidad, precisión, consumo de batería y consumo de datos. Si la operación requiere rastreo con la pantalla apagada o la aplicación cerrada, se utilizará una aplicación móvil con ubicación en segundo plano o un equipo GPS fijo.</li>
+<li><strong>Avisos</strong>: se muestran siempre en una bandeja interna del portal. Cuando el dispositivo y el navegador lo permitan y el usuario conceda autorización, también se envían como notificación web. Los avisos importantes pueden enviarse por correo institucional como canal alternativo.</li>
+<li><strong>Bitácora y copias de seguridad</strong>: bitácora centralizada y de solo adición desde la aplicación, y copias de seguridad verificadas con pruebas de restauración.</li>
+<li><strong>Alojamiento flexible</strong>: la misma solución funciona en la nube o en servidores de la universidad.</li>
+</ul>
+<p>El prototipo ya separa las pantallas de las reglas del negocio. En la versión en operación se conservan las pantallas y las reglas, y se reemplazan los datos de muestra por la base de datos central y las conexiones reales. Las tablas de las secciones 5.1 a 5.3 son una propuesta de partida, que se ajusta con la OTI en la fase 0.</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" font-family="Segoe UI, Arial, sans-serif" font-size="12" role="img" aria-label="Arquitectura de conjunto del portal único">
+  <defs>
+    <marker id="f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <text x="10" y="16" font-weight="bold" font-size="11">USUARIOS (celular o computadora)</text>
+  <rect x="10" y="24" width="140" height="32" rx="5" fill="#fff" stroke="#222"/><text x="80" y="45" text-anchor="middle">Estudiante</text>
+  <rect x="165" y="24" width="140" height="32" rx="5" fill="#fff" stroke="#222"/><text x="235" y="45" text-anchor="middle">Puerta del comedor</text>
+  <rect x="320" y="24" width="140" height="32" rx="5" fill="#fff" stroke="#222"/><text x="390" y="45" text-anchor="middle">Conductor del bus</text>
+  <rect x="475" y="24" width="155" height="32" rx="5" fill="#fff" stroke="#222"/><text x="552" y="45" text-anchor="middle">Bienestar y Transporte</text>
+  <line x1="80" y1="56" x2="190" y2="84" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="235" y1="56" x2="250" y2="84" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="390" y1="56" x2="330" y2="84" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="552" y1="56" x2="400" y2="84" stroke="#222" marker-end="url(#f5)"/>
+
+  <rect x="10" y="86" width="100" height="40" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="60" y="104" text-anchor="middle">Mesa de Partes</text>
+  <text x="60" y="119" text-anchor="middle" font-size="11">(OTI)</text>
+  <line x1="110" y1="106" x2="123" y2="106" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+  <rect x="125" y="86" width="295" height="40" rx="6" fill="#f2e7e7" stroke="#711610" stroke-width="2"/>
+  <text x="272" y="104" text-anchor="middle" font-weight="bold">Portal del estudiante</text>
+  <text x="272" y="119" text-anchor="middle" font-size="11">aplicación web instalable, una sola para todos</text>
+  <rect x="460" y="86" width="170" height="40" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="545" y="104" text-anchor="middle">Cuenta institucional</text>
+  <text x="545" y="119" text-anchor="middle">de Google</text>
+  <line x1="420" y1="106" x2="458" y2="106" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+
+  <text x="10" y="150" font-weight="bold" font-size="11">SERVICIOS NUEVOS</text>
+  <line x1="190" y1="126" x2="130" y2="154" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="272" y1="126" x2="300" y2="154" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="360" y1="126" x2="470" y2="154" stroke="#222" marker-end="url(#f5)"/>
+  <rect x="40" y="156" width="170" height="40" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="125" y="174" text-anchor="middle" font-weight="bold">Comedor UNI</text>
+  <text x="125" y="189" text-anchor="middle" font-size="11">reservas, puerta, cupos</text>
+  <rect x="225" y="156" width="170" height="40" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="310" y="174" text-anchor="middle" font-weight="bold">La Burra UNI</text>
+  <text x="310" y="189" text-anchor="middle" font-size="11">buses en vivo, avisos, fallas</text>
+  <rect x="410" y="156" width="220" height="40" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="520" y="174" text-anchor="middle" font-weight="bold">Avisos</text>
+  <text x="520" y="189" text-anchor="middle" font-size="11">bandeja, notificación web y correo</text>
+
+  <line x1="190" y1="196" x2="408" y2="236" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="360" y1="196" x2="408" y2="226" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="520" y1="196" x2="520" y2="214" stroke="#222" marker-end="url(#f5)"/>
+  <rect x="410" y="216" width="220" height="44" rx="6" fill="#fff" stroke="#222"/>
+  <text x="520" y="235" text-anchor="middle">Base de datos central</text>
+  <text x="520" y="251" text-anchor="middle" font-size="11">bitácora de solo adición y respaldos</text>
+
+  <text x="10" y="345" font-weight="bold" font-size="11">FILA INFERIOR: SISTEMAS DE LA UNIVERSIDAD Y FUENTES EXTERNAS (punteado: solo lectura, enlace o servicio externo)</text>
+  <rect x="40" y="292" width="170" height="36" rx="5" fill="#fff" stroke="#222" stroke-dasharray="5 4"/><text x="125" y="314" text-anchor="middle">Padrón DIRCE (consulta)</text>
+  <rect x="225" y="292" width="170" height="36" rx="5" fill="#fff" stroke="#222" stroke-dasharray="5 4"/><text x="310" y="308" text-anchor="middle">Celular del conductor</text><text x="310" y="322" text-anchor="middle" font-size="10">(piloto), app móvil o GPS fijo</text>
+  <rect x="410" y="292" width="220" height="36" rx="5" fill="#fff" stroke="#222" stroke-dasharray="5 4"/><text x="520" y="314" text-anchor="middle">Mapas de un proveedor externo</text>
+  <line x1="125" y1="292" x2="125" y2="199" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+  <line x1="310" y1="292" x2="310" y2="199" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+  <line x1="170" y1="292" x2="262" y2="199" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+  <line x1="415" y1="292" x2="375" y2="199" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+</svg>
+<figcaption>Figura 5. Arquitectura de conjunto. Línea continua: componente nuevo; línea punteada: sistema de la universidad o servicio externo.</figcaption></figure>
+<h3>5.1 Pila tecnológica de la versión en operación</h3>
+<p>Propuesta de partida, que se ajusta con la OTI en la fase 0. Todos los componentes funcionan tanto en la nube como en servidores de la universidad.</p>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Tecnología propuesta</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aplicación web instalable</td>
+<td>Next.js y React, del prototipo, como aplicación web progresiva</td>
+<td>Conserva pantallas y reglas ya probadas</td>
+</tr>
+<tr>
+<td>Servicios del servidor</td>
+<td>Un servicio del Comedor y otro de La Burra, sobre conexiones cifradas por internet (HTTPS); el lenguaje se fija con la OTI</td>
+<td>Separa el pico del almuerzo del flujo de posiciones</td>
+</tr>
+<tr>
+<td>Base de datos</td>
+<td>PostgreSQL, con la extensión PostGIS para rutas y paraderos</td>
+<td>Conteo único de raciones con transacciones; consultas geográficas para el tiempo estimado de llegada</td>
+</tr>
+<tr>
+<td>Memoria de apoyo y difusión en vivo</td>
+<td>Redis para la última posición; envío en vivo por eventos del servidor (SSE)</td>
+<td>Atiende el mapa sin cargar la base de datos</td>
+</tr>
+<tr>
+<td>Mapas</td>
+<td>Leaflet, del prototipo, con teselas de un proveedor con condiciones de servicio o propias</td>
+<td>Las teselas públicas no garantizan el servicio</td>
+</tr>
+<tr>
+<td>Avisos</td>
+<td>Bandeja interna, notificación web y correo institucional</td>
+<td>La bandeja siempre funciona; los otros canales complementan</td>
+</tr>
+<tr>
+<td>Ingreso con la cuenta institucional</td>
+<td>OpenID Connect con la cuenta institucional de Google; SAML (otro estándar de inicio de sesión) como alternativa</td>
+<td>Es el patrón que la universidad ya usa en INTRALU</td>
+</tr>
+<tr>
+<td>Empaquetado y monitoreo</td>
+<td>Contenedores (paquetes que corren igual en cualquier servidor); registros, métricas y alertas</td>
+<td>Misma instalación en la nube o en la OTI</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 Modelo de datos</h3>
+<p>Propuesta de partida, que se ajusta con la OTI en la fase 0. La columna «Dato personal» sirve para la inscripción de bancos de datos (sección 9).</p>
+<table>
+<thead>
+<tr>
+<th>Entidad</th>
+<th>Campos clave</th>
+<th>Origen</th>
+<th>Dato personal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Persona</td>
+<td>Código universitario, correo institucional, categoría, facultad, ciclo vigente, condición de alumno activo, fuente y fecha de actualización</td>
+<td>Proyección mínima del padrón (DIRCE) y cuenta institucional</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Servicio y turno del comedor</td>
+<td>Fecha, tipo de comida, capacidad, estado del menú; horario y tolerancia del turno</td>
+<td>Propio, con reglas de Bienestar Universitario</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Reserva</td>
+<td>Persona, servicio, turno, modalidad, estado, código QR firmado con vencimiento</td>
+<td>Propio</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Entrega</td>
+<td>Identificador único de lectura, reserva o persona, terminal, hora, origen (en línea o modo degradado)</td>
+<td>Propio</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Ruta, paradero y unidad</td>
+<td>Trazado, sentido y paraderos ordenados; número de unidad, capacidad, horómetro y mantenimiento</td>
+<td>Área de Transporte</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Viaje y posición</td>
+<td>Unidad, ruta, conductor, inicio y cierre; posiciones con su hora de recepción</td>
+<td>Propio (celular del conductor o GPS fijo)</td>
+<td>Sí, por el conductor asociado</td>
+</tr>
+<tr>
+<td>Incidencia</td>
+<td>Unidad, viaje, tipo, estado (abierta, en revisión, resuelta), responsable, horas</td>
+<td>Propio</td>
+<td>Sí, por el conductor asociado</td>
+</tr>
+<tr>
+<td>Aviso</td>
+<td>Destinatarios (ruta, servicio o persona), texto, canal, preferencias del usuario</td>
+<td>Propio</td>
+<td>Sí, cuando es personal</td>
+</tr>
+<tr>
+<td>Registro de auditoría</td>
+<td>Actor, acción, entidad afectada, hora, motivo</td>
+<td>Propio</td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 Despliegue y entornos</h3>
+<p>Propuesta de partida, que se ajusta con la OTI en la fase 0.</p>
+<table>
+<thead>
+<tr>
+<th>Entorno</th>
+<th>Propósito</th>
+<th>Quién accede</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desarrollo</td>
+<td>Construir y probar cada cambio, solo con datos ficticios</td>
+<td>Equipo de desarrollo</td>
+</tr>
+<tr>
+<td>Pruebas</td>
+<td>Validar cada versión con las oficinas usuarias antes de publicarla; usuarios de prueba por perfil, separado de producción</td>
+<td>Equipo del proyecto y responsables designados por la universidad</td>
+</tr>
+<tr>
+<td>Producción</td>
+<td>Operación real con datos personales</td>
+<td>Usuarios finales según su perfil; acceso administrativo restringido y registrado</td>
+</tr>
+</tbody>
+</table>
+<p>Cada versión se empaqueta en contenedores y se publica primero en pruebas; pasa a producción solo con la conformidad de la oficina usuaria. En la nube gestionada, los contenedores y la base de datos corren en los servicios del proveedor elegido; en los servidores de la universidad, en la plataforma de virtualización que indique la OTI, con el mismo empaquetado. Las copias de seguridad se guardan en una ubicación independiente, con la frecuencia y las pruebas de restauración que se acuerden con la OTI. El monitoreo registra errores, tiempos de respuesta y antigüedad de las posiciones de los buses, y alerta antes de las horas punta.</p>
+<h2>6. Dimensionamiento</h2>
+<table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Cifra</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alumnos de pregrado matriculados</td>
+<td>13 061 en 2026-1 (11 751 en 2025-1)</td>
+<td>Estadística DIRCE</td>
+</tr>
+<tr>
+<td>Raciones diarias del comedor</td>
+<td>850 desayunos, 2 350 almuerzos y 750 cenas; más de 3 950 raciones de lunes a viernes</td>
+<td>Notas oficiales de la UNI, abril de 2025</td>
+</tr>
+<tr>
+<td>Flota de buses</td>
+<td>8 buses urbanos y 1 minibús de 32 plazas; los buses llevan 50 pasajeros sentados y 30 de pie</td>
+<td>Nota oficial de la UNI, diciembre de 2023</td>
+</tr>
+<tr>
+<td>Rutas</td>
+<td>4 (Carabayllo, Puente Piedra, San Juan de Lurigancho y Villa El Salvador), todas hacia la Puerta 5 (por validar con Transporte)</td>
+<td>Prensa, junio de 2024 (fuente secundaria)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Picos de uso (cálculo propio).</strong> Si las 2 350 reservas de almuerzo se hicieran en solo 10 minutos, el sistema recibiría unas 4 reservas por segundo. Los 9 vehículos, enviando su posición cada 5 a 10 segundos, generan menos de 2 mensajes por segundo.</p>
+<p><strong>Consecuencia.</strong> La carga prevista permite utilizar infraestructura pequeña. Para el piloto puede emplearse una instancia de aplicación con copias de seguridad verificadas; puede haber una interrupción mientras se recupera el servicio. Para producción, el nivel de redundancia se definirá con la OTI según la disponibilidad, el RPO y el RTO requeridos. El RPO es la cantidad máxima de datos que se puede perder ante una falla, y el RTO, el tiempo máximo para restablecer el servicio. Las copias de seguridad no sustituyen la alta disponibilidad: las copias permiten recuperar datos, y la alta disponibilidad requiere dos o más instancias de aplicación, distribución del tráfico, supervisión y una base de datos con réplica o recuperación automática.</p>
+<h2>7. Plan por fases</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 226" font-family="Segoe UI, Arial, sans-serif" font-size="11" role="img" aria-label="Cronograma por semanas">
+<defs><pattern id="ray" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="2"/></pattern></defs>
+<text x="211.8" y="20" text-anchor="middle">1</text>
+<line x1="200.0" y1="26" x2="200.0" y2="180" stroke="#ccc"/>
+<text x="235.2" y="20" text-anchor="middle">2</text>
+<line x1="223.5" y1="26" x2="223.5" y2="180" stroke="#ccc"/>
+<text x="258.8" y="20" text-anchor="middle">3</text>
+<line x1="247.0" y1="26" x2="247.0" y2="180" stroke="#ccc"/>
+<text x="282.2" y="20" text-anchor="middle">4</text>
+<line x1="270.5" y1="26" x2="270.5" y2="180" stroke="#ccc"/>
+<text x="305.8" y="20" text-anchor="middle">5</text>
+<line x1="294.0" y1="26" x2="294.0" y2="180" stroke="#ccc"/>
+<text x="329.2" y="20" text-anchor="middle">6</text>
+<line x1="317.5" y1="26" x2="317.5" y2="180" stroke="#ccc"/>
+<text x="352.8" y="20" text-anchor="middle">7</text>
+<line x1="341.0" y1="26" x2="341.0" y2="180" stroke="#ccc"/>
+<text x="376.2" y="20" text-anchor="middle">8</text>
+<line x1="364.5" y1="26" x2="364.5" y2="180" stroke="#ccc"/>
+<text x="399.8" y="20" text-anchor="middle">9</text>
+<line x1="388.0" y1="26" x2="388.0" y2="180" stroke="#ccc"/>
+<text x="423.2" y="20" text-anchor="middle">10</text>
+<line x1="411.5" y1="26" x2="411.5" y2="180" stroke="#ccc"/>
+<text x="446.8" y="20" text-anchor="middle">11</text>
+<line x1="435.0" y1="26" x2="435.0" y2="180" stroke="#ccc"/>
+<text x="470.2" y="20" text-anchor="middle">12</text>
+<line x1="458.5" y1="26" x2="458.5" y2="180" stroke="#ccc"/>
+<text x="493.8" y="20" text-anchor="middle">13</text>
+<line x1="482.0" y1="26" x2="482.0" y2="180" stroke="#ccc"/>
+<text x="517.2" y="20" text-anchor="middle">14</text>
+<line x1="505.5" y1="26" x2="505.5" y2="180" stroke="#ccc"/>
+<text x="540.8" y="20" text-anchor="middle">15</text>
+<line x1="529.0" y1="26" x2="529.0" y2="180" stroke="#ccc"/>
+<text x="564.2" y="20" text-anchor="middle">16</text>
+<line x1="552.5" y1="26" x2="552.5" y2="180" stroke="#ccc"/>
+<text x="587.8" y="20" text-anchor="middle">17</text>
+<line x1="576.0" y1="26" x2="576.0" y2="180" stroke="#ccc"/>
+<text x="611.2" y="20" text-anchor="middle">18</text>
+<line x1="599.5" y1="26" x2="599.5" y2="180" stroke="#ccc"/>
+<text x="10" y="20" font-weight="bold">Semana</text>
+<text x="10" y="49">Fase 0 · Levantamiento y accesos</text>
+<rect x="200.0" y="36" width="47.0" height="18" fill="#711610" stroke="#222"/>
+<text x="10" y="79">Fase 1 · Comedor con piloto</text>
+<rect x="247.0" y="66" width="141.0" height="18" fill="#711610" stroke="#222"/>
+<rect x="388.0" y="66" width="47.0" height="18" fill="url(#ray)" stroke="#222"/>
+<text x="10" y="109">Fase 2 · La Burra con piloto</text>
+<rect x="294.0" y="96" width="141.0" height="18" fill="#711610" stroke="#222"/>
+<rect x="435.0" y="96" width="47.0" height="18" fill="url(#ray)" stroke="#222"/>
+<text x="10" y="139">Fase 3 · Portal e identidad</text>
+<rect x="247.0" y="126" width="70.5" height="18" fill="#711610" stroke="#222"/>
+<rect x="317.5" y="126" width="23.5" height="18" fill="url(#ray)" stroke="#222"/>
+<text x="10" y="169">Fase 4 · Datos compartidos</text>
+<rect x="435.0" y="156" width="94.0" height="18" fill="#711610" stroke="#222"/>
+<rect x="529.0" y="156" width="94.0" height="18" fill="url(#ray)" stroke="#222"/>
+<rect x="10" y="192" width="18" height="12" fill="#711610" stroke="#222"/><text x="34" y="202">plazo mínimo</text>
+<rect x="130" y="192" width="18" height="12" fill="url(#ray)" stroke="#222"/><text x="154" y="202">holgura hasta el plazo máximo</text>
+<text x="630" y="202" text-anchor="end">Total: 14 a 18 semanas</text>
+</svg><figcaption>Figura 6. Cronograma por semanas. La Fase 2 empieza dos semanas después de la Fase 1 porque usa la base común que esta construye. La Fase 4 empieza al cierre de la Fase 2: semana 11 en el caso más rápido (termina en la 14) y 13 en el más lento (termina en la 18).</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Contenido</th>
+<th>Semanas</th>
+<th>Inicio previsto</th>
+<th>Depende de</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Levantamiento y accesos</td>
+<td>Reglas del comedor, rutas y paraderos, cuentas de prueba, responsables técnicos, reglas de operación sin conexión y requisitos de disponibilidad</td>
+<td>2</td>
+<td>Semana 1</td>
+<td>Que cada oficina designe a su responsable</td>
+</tr>
+<tr>
+<td>1. Comedor en operación, con piloto</td>
+<td>Reserva, puerta con carnet o código, cupos, menús por fecha, no recogidos, avisos; piloto en un servicio</td>
+<td>6 a 8</td>
+<td>Semana 3</td>
+<td>Reglas aprobadas por Bienestar Universitario, incluidas las de operación sin conexión; equipos y red en la puerta</td>
+</tr>
+<tr>
+<td>2. La Burra en operación, con piloto</td>
+<td>Buses en vivo, avisos, fallas y reemplazos, turno del conductor, flota y mantenimiento; piloto en una ruta</td>
+<td>6 a 8</td>
+<td>Semana 5 (en paralelo)</td>
+<td>Trazados y paraderos oficiales del Área de Transporte; acuerdo para validar el celular del conductor en el piloto</td>
+</tr>
+<tr>
+<td>3. Portal y misma identidad institucional (niveles 1 y 2)</td>
+<td>Portal definitivo e ingreso con la cuenta institucional</td>
+<td>3 a 4</td>
+<td>Semana 3 (junto con la Fase 1)</td>
+<td>Registro de la aplicación en la cuenta institucional de Google</td>
+</tr>
+<tr>
+<td>4. Datos compartidos (nivel 3)</td>
+<td>Consulta del padrón y del estado de los trámites</td>
+<td>4 a 6</td>
+<td>Al cierre de la Fase 2 (semana 11 a 13)</td>
+<td>Que DIRCE y la OTI entreguen los servicios de consulta o el archivo del padrón</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total: de 14 a 18 semanas.</strong> El plazo total supone que la universidad entregue a tiempo las reglas, los accesos y, al cierre de la Fase 2 (semana 11 en el caso más rápido y 13 en el más lento), los servicios de consulta de la Fase 4. Si los entrega después, la Fase 4 empieza más tarde y el total se corre en la misma medida; las Fases 1 a 3 no se afectan y el Comedor y La Burra pueden operar con la carga del padrón por archivo (sección 4.5). El plazo no incluye la producción con alta disponibilidad, que se dimensiona con la OTI.</p>
+<h3>7.1 Equipo propuesto</h3>
+<table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Responsabilidad principal</th>
+<th>Fases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jefe de proyecto</td>
+<td>Planificación, coordinación con las oficinas de la universidad y seguimiento de los acuerdos</td>
+<td>0 a 4</td>
+</tr>
+<tr>
+<td>Arquitecto de la solución</td>
+<td>Diseño técnico, integración con la cuenta institucional y con los servicios de consulta, criterios de seguridad</td>
+<td>0 a 4</td>
+</tr>
+<tr>
+<td>Desarrollo</td>
+<td>Aplicación web, servicios del servidor y base de datos</td>
+<td>1 a 4</td>
+</tr>
+<tr>
+<td>Pruebas y calidad</td>
+<td>Pruebas funcionales, de concurrencia, de accesibilidad y de seguridad; acompañamiento de los pilotos</td>
+<td>1 a 4</td>
+</tr>
+<tr>
+<td>Despliegue y soporte</td>
+<td>Entornos, publicación de versiones, copias de seguridad, monitoreo y soporte en los pilotos</td>
+<td>1 a 4</td>
+</tr>
+</tbody>
+</table>
+<h2>8. Infraestructura y costos de operación mensuales</h2>
+<p>Precios de lista en dólares estadounidenses, consultados el 22 de noviembre de 2026 en las páginas de cada proveedor o tienda (anexo). No incluyen impuestos. Se convertirán al tipo de cambio del día de la contratación. Cada costo indica si corresponde al piloto, a la producción básica o a la producción con alta disponibilidad.</p>
+<h3>Opción A: nube gestionada</h3>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Configuración y nivel</th>
+<th>Rango mensual (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alojamiento y base de datos</td>
+<td>Mínima, para piloto o producción básica: USD 39. Holgada, para producción básica con dos instancias de aplicación: USD 150 (detalle debajo de la tabla)</td>
+<td>39 o 150</td>
+</tr>
+<tr>
+<td>Mapas</td>
+<td>Piloto y producción. Depende de cuántos usan los buses (dato por confirmar). Hasta 50 000 cargas de mapa al mes caben en el nivel gratuito de un proveedor; el plan pagado de otro cuesta USD 30 por 25 000 sesiones</td>
+<td>0 a 30</td>
+</tr>
+<tr>
+<td>Avisos por correo</td>
+<td>Piloto y producción. USD 0,10 por cada mil correos. Supuesto: 10 correos al mes a cada uno de 13 061 alumnos, unos 130 000 correos (USD 13). Puede ser 0 con el correo institucional o con el crédito inicial que ofrece el proveedor</td>
+<td>0 a 13</td>
+</tr>
+<tr>
+<td>Notificaciones web</td>
+<td>Piloto y producción. Canal opcional del navegador; se asume que no tiene costo por mensaje (supuesto por validar)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Rastreo de buses</td>
+<td>Piloto: celular del conductor, sin equipos (0). Producción, si se requiere rastreo permanente con equipo GPS fijo: una línea de datos por bus; referencia internacional de USD 1 por línea más USD 0,0625 por MB, con el supuesto de 20 MB por bus al mes y 9 buses (unos 20); tarifas locales por confirmar</td>
+<td>0, o unos 20 con GPS fijo</td>
+</tr>
+<tr>
+<td>Dirección web</td>
+<td>Piloto y producción. Supuesto: una dirección propia dentro de uni.edu.pe (subdominio), sin costo adicional</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>Total opción A (piloto y producción básica)</strong></td>
+<td></td>
+<td><strong>39 a 213</strong></td>
+</tr>
+<tr>
+<td>Producción con alta disponibilidad</td>
+<td>Dos o más instancias, distribución del tráfico, supervisión y base de datos con réplica o recuperación automática</td>
+<td>Se dimensiona con la OTI al definir disponibilidad, RPO y RTO</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Detalle del alojamiento.</strong> Mínima (una instancia de aplicación y copias verificadas): un servidor de 2 procesadores y 4 GB de memoria (USD 24) más una base de datos gestionada de 1 GB (USD 15), en total USD 39. Holgada: plan profesional (USD 25), dos servicios web de 1 procesador y 2 GB de memoria (USD 50), base de datos de 4 GB (USD 55) y memoria rápida de apoyo de 1 GB (USD 20), en total USD 150. La base de datos de la configuración holgada no tiene réplica, por lo que no es alta disponibilidad.</p>
+<p><strong>Lectura por nivel.</strong> Piloto, con la configuración mínima y el celular del conductor: de USD 39 a USD 82 al mes (39 + 30 + 13 en el máximo). Producción básica con la configuración holgada: de USD 150 a USD 213 al mes (150 + 30 + 13 + 20 en el máximo).</p>
+<p><strong>Costo de arranque, solo si se eligen equipos GPS fijos.</strong> Los rastreadores 4G figuran en tiendas en Perú entre S/ 149 y S/ 239,70 por unidad (precios referenciales, variables): de S/ 1 341 a unos S/ 2 157 para 9 vehículos, que deben cotizarse junto con la instalación para buses.</p>
+<h3>Opción B: servidores de la universidad</h3>
+<p>El alojamiento y la base de datos corren en los servidores de la OTI. Su costo depende de la capacidad que la universidad tenga disponible y no es público. Los demás componentes (mapas, correo y rastreo) cuestan lo mismo que en la opción A: de USD 0 a USD 63 al mes (30 + 13 + 20 en el máximo). La alta disponibilidad, si se requiere, también se dimensiona con la OTI.</p>
+<p>Por confirmar con la OTI: si tiene capacidad de servidores o de virtualización disponible para alojar el sistema, y con qué sistema operativo, base de datos y política de copias de seguridad trabaja (sección 10.2).</p>
+<p><strong>Lugar de alojamiento.</strong> La norma de gobierno digital indica que las entidades usen de forma preferente infraestructura en la nube (DS N.° 029-2021-PCM, art. 92.2). Hay proveedores con centros de datos en São Paulo y en Santiago. Alojar datos personales fuera del Perú es un flujo transfronterizo, que exige un nivel adecuado de protección (DS N.° 016-2024-JUS, art. 18); la decisión corresponde al Oficial de Datos Personales de la universidad.</p>
+<h2>9. Seguridad, datos personales y accesibilidad</h2>
+<table>
+<thead>
+<tr>
+<th>Lo que exige la norma</th>
+<th>Qué aporta el sistema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ley N.° 29733 y su reglamento (DS N.° 016-2024-JUS): la entidad pública cuenta con un Oficial de Datos Personales (art. 37.1.1) e inscribe sus bancos de datos (art. 42)</td>
+<td>El Comedor y La Burra crean bancos de datos nuevos (reservas y ubicación de los buses). Se entregará la información para su inscripción (sección 5.2) y se trabajará con el Oficial de Datos Personales. Se guarda solo la proyección mínima autorizada (sección 5.2) y los movimientos de reserva y entrega. La ubicación del estudiante, si la usa para ubicarse en el mapa, no sale de su celular.</td>
+</tr>
+<tr>
+<td>Los datos biométricos son datos sensibles (art. 2.6)</td>
+<td>La entrada al comedor se valida con el carnet o con el código de la reserva, sin huella ni rostro.</td>
+</tr>
+<tr>
+<td>La universidad notifica a la Autoridad Nacional de Protección de Datos Personales, en un máximo de 48 horas, un incidente que afecte grandes volúmenes o datos sensibles (art. 34.1; DS N.° 029-2021-PCM, art. 108)</td>
+<td>Bitácora centralizada y de solo adición desde la aplicación, con acceso restringido, conservación definida y mecanismos para detectar modificaciones o eliminaciones no autorizadas; alertas automáticas y una propuesta de procedimiento de respuesta, para que la universidad pueda notificar a tiempo.</td>
+</tr>
+<tr>
+<td>La universidad mantiene un sistema de gestión de seguridad de la información (DS N.° 029-2021-PCM, arts. 105 y 109) conforme a la norma técnica peruana de seguridad de la información NTP-ISO/IEC 27001 vigente (R.S. N.° 003-2023-PCM/SGTD, de la Secretaría de Gobierno y Transformación Digital, num. 1.1)</td>
+<td>Controles técnicos alineados con ese sistema institucional (tabla siguiente).</td>
+</tr>
+<tr>
+<td>Accesibilidad digital: las pautas internacionales de accesibilidad web WCAG 2.2 como estándar mínimo (R.S. N.° 001-2025-PCM/SGTD)</td>
+<td>Las pautas WCAG 2.2, en su nivel intermedio AA, figuran en los requisitos y en las pruebas de aceptación: contraste suficiente, botones de tamaño amplio, navegación con teclado y textos que no dependen solo del color.</td>
+</tr>
+</tbody>
+</table>
+<p>Por confirmar con la OTI: qué políticas de seguridad de la información debe cumplir el sistema nuevo y qué revisiones exige antes de pasar a producción, por ejemplo aprobación de la arquitectura o pruebas de seguridad (sección 10.2).</p>
+<p><strong>Controles técnicos.</strong> Propuesta de partida, que se ajusta con la OTI en la fase 0.</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Cómo se implementa</th>
+<th>Fase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingreso y sesiones</td>
+<td>OpenID Connect con la cuenta institucional; el servidor valida el dominio y cada credencial recibida de Google; sesiones de duración limitada</td>
+<td>1 y 3</td>
+</tr>
+<tr>
+<td>Permisos por perfil</td>
+<td>Cada acción se autoriza en el servidor según el perfil (estudiante, operador, conductor, Bienestar, Transporte, administración)</td>
+<td>1 y 2</td>
+</tr>
+<tr>
+<td>Cifrado</td>
+<td>Conexiones cifradas por internet (HTTPS); base de datos y copias de seguridad cifradas</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Claves y secretos</td>
+<td>Guardados fuera del código, con acceso restringido y cambio periódico; nunca en la bitácora</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Código QR y lectura en puerta</td>
+<td>QR firmado, con vencimiento y sin datos personales visibles; cada lectura con un identificador único para evitar operaciones duplicadas</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Bitácora de auditoría</td>
+<td>Solo adición desde la aplicación; registra accesos, cambios administrativos y operaciones críticas; sin contraseñas, credenciales completas ni datos personales innecesarios</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Copias de seguridad y restauración</td>
+<td>Copias cifradas en ubicación independiente, con la frecuencia y las pruebas de restauración que se acuerden con la OTI según el RPO y el RTO</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Límites contra abuso</td>
+<td>Límite de solicitudes por usuario y por terminal, y validación de todos los datos que llegan al servidor</td>
+<td>1 y 2</td>
+</tr>
+<tr>
+<td>Pruebas de seguridad</td>
+<td>Revisión de seguridad antes de cada paso a producción, con las revisiones que exija la OTI</td>
+<td>Cierre de las fases 1, 2 y 4</td>
+</tr>
+</tbody>
+</table>
+<h2>10. Lo que se necesita de la universidad</h2>
+<h3>10.1 Por oficina</h3>
+<ul>
+<li><strong>Autoridad que patrocina el proyecto.</strong> Designar a un responsable por oficina y a quien firma la autorización de cada integración. Indicar el área usuaria que formula el requerimiento.</li>
+<li><strong>OTI.</strong> Registrar la aplicación nueva en la cuenta institucional de Google y atender las consultas de la sección 10.2: identidad y sesión, estado de los trámites, alojamiento, disponibilidad (RPO y RTO) y normas de seguridad. Autorizar el envío de correos desde un subdominio institucional.</li>
+<li><strong>DIRCE.</strong> El acceso al padrón en el orden de la sección 4.3 (servicio de consulta, vista controlada o archivo cifrado), con las precisiones de la sección 10.3. Aprobar los campos que se conservan, su frecuencia de actualización, el tiempo de retención y el procedimiento de eliminación.</li>
+<li><strong>Bienestar Universitario.</strong> Capacidad real por servicio y por turno, horarios de reserva y tolerancias. Antes del piloto, las reglas de operación sin conexión: tiempo máximo permitido sin conexión, número de terminales que pueden operar desconectadas, operaciones permitidas durante el corte, frecuencia de actualización de la copia local, tratamiento de reservas canceladas y procedimiento para resolver conflictos. Confirmar si la aplicación de turnos del comedor anunciada en abril de 2025 está en uso, quién la mantiene y cuántos la usan: si existe, se integra con ella o se le da continuidad. Indicar si el comedor mantendrá el registro biométrico previsto o si basta el carnet con el código de la reserva. Disponer de los equipos de atención (terminal y lector de código de barras) y de la conexión de red en la puerta del comedor, en coordinación con la OTI.</li>
+<li><strong>Área de Transporte.</strong> Rutas, paraderos con su ubicación, horarios y flota vigentes; usuarios por ruta. Indicar si acepta validar el celular del conductor en el piloto, la frecuencia de envío de la posición y el tiempo a partir del cual una posición se considera vencida, y si algún bus ya tiene rastreador instalado.</li>
+<li><strong>Oficial de Datos Personales.</strong> Confirmar qué bancos de datos del comedor y del transporte ya están inscritos y si se acepta alojar los datos fuera del Perú.</li>
+<li><strong>Todas.</strong> Usuarios de prueba (alumno, operador de puerta, conductor y administrador) y un ambiente de pruebas separado del de producción.</li>
+</ul>
+<h3>10.2 Consultas para la reunión con la OTI</h3>
+<ul>
+<li><strong>Oficina del comedor.</strong> Qué oficina opera el servicio de comedor y será el área usuaria del Comedor UNI; si es la Dirección de Bienestar Universitario. <em>Base:</em> Necesario para fijar quién aprueba las reglas de la Fase 1.</li>
+<li><strong>Ingreso con la cuenta institucional.</strong> Qué oficina administra la cuenta institucional de Google y si puede registrar la aplicación nueva, con OpenID Connect o con SAML. Qué dominio de correo tienen los alumnos y si se puede distinguir pregrado, posgrado y docentes. <em>Base:</em> INTRALU ya admite el ingreso con la cuenta institucional de Google. Google Workspace admite el ingreso único con SAML y con OpenID Connect.</li>
+<li><strong>Reutilización de la sesión.</strong> Si INTRALU y el portal pueden reutilizar una sesión activa o si cada uno solicitará autenticación por separado.</li>
+<li><strong>Estado de los trámites.</strong> Si la Mesa de Partes Virtual puede ofrecer una consulta, de solo lectura, del estado de los trámites de un usuario, y en qué plazo. Si más adelante podría recibir trámites desde otro sistema y qué tipos de trámite corresponderían (por ejemplo, reclamos del comedor). <em>Base:</em> La OTI desarrolla y mantiene el sistema (Directiva N.° 001-2023-SG/UNI, num. 8.2). Su ficha de software público incluye la función de interoperar con sistemas de gestión documental.</li>
+<li><strong>Padrón de alumnos.</strong> Si la OTI participa con DIRCE en el servicio de consulta, en la vista controlada o en la carga periódica del padrón (sección 10.3), en qué plazo y quién la autoriza. <em>Base:</em> DIRCE opera INTRALU y tiene a su cargo el desarrollo y mantenimiento del Sistema de Administración Académica.</li>
+<li><strong>Alojamiento.</strong> Si la universidad prefiere nube o servidores propios. Si hay capacidad de servidores o de virtualización disponible, y con qué sistema operativo, base de datos y política de copias trabaja. Requisitos de red, dirección web y certificados. Si se puede usar un subdominio de uni.edu.pe y enviar correos desde él. <em>Base:</em> La norma pide usar de forma preferente la nube (DS N.° 029-2021-PCM, art. 92.2). Alojar fuera del Perú es un flujo transfronterizo (DS N.° 016-2024-JUS, art. 18).</li>
+<li><strong>Disponibilidad y recuperación.</strong> Disponibilidad mensual requerida, RPO, RTO, responsable de la recuperación, frecuencia de las copias y de las pruebas de restauración.</li>
+<li><strong>Normas de seguridad.</strong> Qué políticas del sistema de gestión de seguridad de la información debe cumplir el sistema nuevo y qué revisiones se exigen antes de pasar a producción. <em>Base:</em> DS N.° 029-2021-PCM, arts. 105 y 109; NTP-ISO/IEC 27001 vigente.</li>
+<li><strong>Opinión técnica previa.</strong> Si la universidad considera que el portal es un proyecto digital de carácter transversal, que requiere la opinión técnica previa de la Secretaría de Gobierno y Transformación Digital (SGTD). <em>Base:</em> DS N.° 029-2021-PCM, art. 5: plazo de 15 días hábiles para esa opinión.</li>
+<li><strong>Responsables.</strong> Responsable técnico de cada sistema y quién firma la autorización de cada integración. Quién es el Oficial de Datos Personales de la universidad. <em>Base:</em> El Oficial de Datos Personales es obligatorio en las entidades públicas y puede recaer en el jefe de asesoría jurídica o en el de la OTI (DS N.° 016-2024-JUS, art. 37.1.1).</li>
+<li><strong>Ambiente de pruebas.</strong> Usuarios de prueba por perfil y un ambiente de pruebas separado del de producción.</li>
+<li><strong>Aplicación de turnos del comedor.</strong> En abril de 2025 la universidad anunció una aplicación para separar turnos del comedor. Se consulta si está en uso, qué oficina la mantiene y cuántos la usan, para integrarse con ella o darle continuidad. <em>Base:</em> Nota oficial de la UNI del 21 de abril de 2025.</li>
+</ul>
+<h3>10.3 Consultas para DIRCE</h3>
+<p>Si la OTI no puede atenderlas, se pide que oriente sobre el contacto en DIRCE.</p>
+<ul>
+<li><strong>Servicio de consulta del padrón.</strong> Si DIRCE puede ofrecer un servicio de consulta institucional, autenticado y versionado, con código, facultad, estado de matrícula y ciclo vigente. Con qué frecuencia se actualiza y si existe una descripción de los datos.</li>
+<li><strong>Vista controlada.</strong> Si no hay servicio de consulta, si puede ofrecer una réplica o vista de solo lectura limitada a los campos autorizados, con cuenta técnica exclusiva, restricción de red, registro de consultas, sin permisos de escritura y con un responsable definido.</li>
+<li><strong>Archivo periódico.</strong> Como contingencia, si puede entregar el padrón de alumnos activos en un archivo cifrado, con frecuencia diaria o semanal; en qué formato y por qué medio.</li>
+<li><strong>Categorías.</strong> Si el padrón distingue pregrado y posgrado, y qué estados de matrícula maneja.</li>
+<li><strong>Carnet.</strong> Qué oficina emite el carnet universitario y cuál es el formato oficial de su código de barras.</li>
+<li><strong>Responsable.</strong> Responsable técnico de la integración y quién la autoriza.</li>
+</ul>
+<p><strong>Propuesta de contrato del servicio de consulta.</strong> Propuesta de partida, que se ajusta con la OTI y DIRCE en la fase 0. Los ejemplos son ficticios.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Ejemplo ficticio</th>
+<th>Obligatorio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>codigo_universitario</td>
+<td>Texto</td>
+<td>20279999Z</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>correo_institucional</td>
+<td>Texto</td>
+<td>estudiante.prueba@dominio-institucional</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>condicion</td>
+<td>Lista: activo o inactivo</td>
+<td>activo</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>categoria</td>
+<td>Lista: pregrado o posgrado</td>
+<td>pregrado</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>facultad</td>
+<td>Texto</td>
+<td>Facultad de prueba</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>ciclo_vigente</td>
+<td>Texto</td>
+<td>2027-1</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>fecha_actualizacion</td>
+<td>Fecha y hora</td>
+<td>2027-03-15 06:00</td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table>
+<p>Forma de consulta propuesta: consulta por código universitario, para comprobar a una persona al ingresar, y consulta de los cambios desde una fecha, para actualizar la proyección mínima una vez al día. La conexión entre sistemas se autentica con credenciales propias del sistema nuevo, emitidas por la universidad, sobre HTTPS y con restricción de red. El servicio lleva número de versión, para que un cambio no interrumpa a quien ya lo usa.</p>
+<p>Archivo alternativo: los mismos campos en un archivo de texto delimitado, cifrado antes del envío, con frecuencia diaria o semanal y entregado por el medio seguro que indique la OTI. Cada carga reemplaza a la anterior, que se elimina.</p>
+<h2>11. Riesgos y cómo se manejan</h2>
+<ul>
+<li><strong>Los servicios de consulta de DIRCE o de la OTI tardan en estar disponibles.</strong> Los niveles 1 y 2 funcionan sin ellos. El nivel 3 arranca con la carga del padrón por archivo cifrado (sección 4.5).</li>
+<li><strong>INTRALU y el portal no pueden compartir la sesión.</strong> El nivel 2 mantiene su valor: la misma cuenta institucional sirve en todos, aunque cada sistema pida autenticarse por separado.</li>
+<li><strong>Ya existe una aplicación de turnos del comedor.</strong> Se confirma en la Fase 0. Si existe, se integra con ella o se le da continuidad, en lugar de crear una paralela.</li>
+<li><strong>La configuración de la cuenta institucional de Google no admite la aplicación nueva.</strong> Si la OTI lo aprueba, se usa un ingreso transitorio con correo institucional y código del alumno, preparado para pasar al ingreso con la cuenta institucional sin cambiar el resto del sistema.</li>
+<li><strong>El celular del conductor deja de enviar la posición (pantalla apagada, aplicación cerrada, batería o señal).</strong> El mapa muestra la hora de la última posición y marca el bus «sin señal» al vencer el plazo acordado con Transporte (120 segundos en el prototipo), sin mostrar una posición falsa. El piloto mide la continuidad; si la operación requiere rastreo permanente, se acuerda incorporar una aplicación móvil con ubicación en segundo plano o a equipos GPS fijos, previa compra e instalación por la universidad.</li>
+<li><strong>Distracción del conductor al usar la pantalla mientras maneja.</strong> Las acciones manuales se habilitan únicamente con la unidad detenida. Se muestra una advertencia al iniciar el turno. Botones grandes y respuestas predeterminadas, sin ingreso de texto libre durante el viaje. Cada acción registra unidad, viaje, conductor y hora. Se evaluará generar de forma automática determinados eventos.</li>
+<li><strong>Corte de internet en la puerta del comedor.</strong> La terminal atiende temporalmente en modo degradado con las reservas previamente sincronizadas, dentro de los límites aprobados por Bienestar Universitario. Al reconectarse, envía las entregas pendientes y presenta los conflictos para revisión. Con varias terminales desconectadas no se puede garantizar que una reserva no se use dos veces; por eso los límites se fijan antes del piloto.</li>
+<li><strong>Las notificaciones web no llegan en algunos dispositivos.</strong> La bandeja interna del portal muestra siempre todos los avisos; los importantes pueden enviarse también por correo institucional.</li>
+<li><strong>Baja adopción inicial de la reserva.</strong> Si Bienestar Universitario lo aprueba, durante la transición la puerta atiende también a quien llega sin reserva, descontando del mismo conteo de raciones.</li>
+<li><strong>El mapa gratuito deja de estar disponible.</strong> Previa contratación por la universidad, se usa un proveedor de mapas con condiciones de servicio; si falla, el mapa muestra un fondo neutro con las rutas, los paraderos y los buses.</li>
+<li><strong>Falla del servidor en producción.</strong> En el piloto, el servicio se recupera desde copias verificadas, con una interrupción posible. Para producción, la redundancia se define con la OTI según la disponibilidad, el RPO y el RTO (sección 6).</li>
+<li><strong>Exposición de datos personales.</strong> Se guarda lo mínimo, se cifra, se controla por perfil y se registra cada acceso en la bitácora (sección 9).</li>
+</ul>
+<h2>12. Próximos pasos</h2>
+<ol>
+<li>Presentar este informe y definir el patrocinio y los responsables de cada oficina.</li>
+<li>Reunión de la Fase 0 con OTI, DIRCE, Bienestar Universitario, el Área de Transporte y el Oficial de Datos Personales, con la lista de la sección 10.</li>
+<li>Registrar la aplicación en la cuenta institucional de Google y confirmar si INTRALU y el portal pueden compartir la sesión, para habilitar el nivel 2 cuando se instale el servidor del portal (Fase 3).</li>
+<li>Elegir la opción de alojamiento, el servicio y la ruta del piloto, y aprobar las reglas de operación sin conexión; iniciar las Fases 1 y 3.</li>
+</ol>
+<h2>Anexo: fuentes</h2>
+<p>Fuentes consultadas el 22 de noviembre de 2026.</p>
+<p><strong>Sistemas de la universidad</strong></p>
+<ul>
+<li>INTRALU, ingreso: <span class="url">https://alumnos.uni.edu.pe/login</span></li>
+<li>Ficha de la intranet de pregrado: <span class="url">https://www.gob.pe/46609-acceder-a-intranet-para-alumnos-pregrado-de-la-universidad-nacional-de-ingenieria</span></li>
+<li>Portal de DIRCE: <span class="url">https://www.orce.uni.edu.pe/</span></li>
+<li>Directiva N.° 001-2023-SG/UNI, Mesa de Partes Virtual (R.R. N.° 2771-2023-UNI): <span class="url">https://cdnuni.uni.edu.pe/dn/laravel/storage/app/archivos_dn/R.R.%20N%C2%B02771-2023-UNI-DN.pdf</span></li>
+<li>Manual de la Mesa de Partes Virtual (2023): <span class="url">https://fc.uni.edu.pe/wp-content/uploads/2023/10/MANUAL-MPV-UNI.pdf</span></li>
+<li>Ficha SGDUNI (PCM): <span class="url">https://www.gob.pe/institucion/pcm/informes-publicaciones/5727362-sgduni-sistema-de-gestion-de-expedientes-y-documentos-digitales</span></li>
+</ul>
+<p><strong>Ingreso con la cuenta institucional</strong></p>
+<ul>
+<li>Google, OpenID Connect (validación del dominio y de las credenciales): <span class="url">https://developers.google.com/identity/openid-connect/openid-connect</span></li>
+<li>Google Workspace, ingreso único con los protocolos SAML y OpenID Connect: <span class="url">https://knowledge.workspace.google.com/admin/apps/about-sso</span></li>
+</ul>
+<p><strong>Dimensionamiento</strong></p>
+<ul>
+<li>Estadística de alumnos, DIRCE: <span class="url">https://dirce.uni.edu.pe/estadistica/alumnos</span></li>
+<li>Comedor con certificación ISO, raciones diarias (16-04-2025): <span class="url">https://www.gob.pe/institucion/uni/noticias/1150609-uni-la-unica-universidad-del-pais-con-certificacion-iso-en-su-servicio-de-comedor-universitario</span></li>
+<li>Aplicación de turnos del comedor (21-04-2025): <span class="url">https://www.gob.pe/institucion/uni/noticias/1153154-la-uni-lanzara-app-para-separar-turnos-en-su-comedor-universitario</span></li>
+<li>Renovación de la flota (diciembre de 2023): <span class="url">https://portal.uni.edu.pe/index.php/rss/item/6669-renuevan-flota-vehicular-de-la-uni-a-ecoamigable-para-cubrir-nuevas-rutas</span></li>
+<li>Rutas y horarios (prensa, junio de 2024): <span class="url">https://larepublica.pe/sociedad/2024/06/18/uni-renueva-flota-de-buses-y-traslada-a-estudiantes-a-10-distritos-rutas-horarios-y-quienes-acceden-304344</span></li>
+</ul>
+<p><strong>Normas</strong></p>
+<ul>
+<li>DS N.° 029-2021-PCM, Reglamento del D. Leg. N.° 1412 (arts. 5, 92.2, 105, 108 y 109): <span class="url">https://faolex.fao.org/docs/pdf/per203423.pdf</span></li>
+<li>DS N.° 016-2024-JUS, Reglamento de la Ley N.° 29733 (arts. 2.6, 18, 34.1, 37.1.1 y 42): <span class="url">https://cdn.www.gob.pe/uploads/document/file/7756037/6554453-reglamento-de-la-ley-n-29733.pdf?v=1743779969</span></li>
+<li>Lineamiento de accesibilidad digital, R.S. N.° 001-2025-PCM/SGTD: <span class="url">https://www.gob.pe/institucion/pcm/noticias/1195080-ejecutivo-aprueba-lineamiento-para-garantizar-accesibilidad-a-los-servicios-publicos-digitales</span></li>
+<li>R.S. N.° 003-2023-PCM/SGTD, num. 1.1 (NTP-ISO/IEC 27001 vigente, según la cita en la Resolución SUNAT N.° 000114-2026): <span class="url">https://www.sunat.gob.pe/legislacion/superin/2026/000114-2026.pdf</span></li>
+<li>Ley N.° 30096, Ley de Delitos Informáticos (art. 2; cita tomada de fuente secundaria, por verificar en el texto consolidado): <span class="url">https://leyes.congreso.gob.pe/Documentos/ExpVirPal/Texto_Consolidado/30096-TXM.pdf</span></li>
+</ul>
+<p><strong>Precios de infraestructura</strong></p>
+<ul>
+<li>Alojamiento: <span class="url">https://aws.amazon.com/lightsail/pricing/</span> · <span class="url">https://render.com/pricing</span> · <span class="url">https://cloud.google.com/run/pricing</span> (regiones)</li>
+<li>Mapas: <span class="url">https://www.mapbox.com/pricing</span> · <span class="url">https://www.maptiler.com/cloud/pricing/</span> · <span class="url">https://operations.osmfoundation.org/policies/tiles/</span></li>
+<li>Correo, datos por bus y GPS: <span class="url">https://aws.amazon.com/ses/pricing/</span> · <span class="url">https://telnyx.com/sim-cards/peru</span> · <span class="url">https://www.falabella.com.pe/falabella-pe/shop/localizador-de-celular</span> · <span class="url">https://www.mercadolibre.com.pe/tienda/sinotrack</span></li>
+</ul></body></html>

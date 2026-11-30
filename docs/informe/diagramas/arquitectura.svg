@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" width="640" height="350" font-family="Segoe UI, Arial, sans-serif" font-size="12" role="img" aria-label="Arquitectura de conjunto del portal único">
+  <defs>
+    <marker id="f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <text x="10" y="16" font-weight="bold" font-size="11">USUARIOS (celular o computadora)</text>
+  <rect x="10" y="24" width="140" height="32" rx="5" fill="#fff" stroke="#222"/><text x="80" y="45" text-anchor="middle">Estudiante</text>
+  <rect x="165" y="24" width="140" height="32" rx="5" fill="#fff" stroke="#222"/><text x="235" y="45" text-anchor="middle">Puerta del comedor</text>
+  <rect x="320" y="24" width="140" height="32" rx="5" fill="#fff" stroke="#222"/><text x="390" y="45" text-anchor="middle">Conductor del bus</text>
+  <rect x="475" y="24" width="155" height="32" rx="5" fill="#fff" stroke="#222"/><text x="552" y="45" text-anchor="middle">Bienestar y Transporte</text>
+  <line x1="80" y1="56" x2="190" y2="84" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="235" y1="56" x2="250" y2="84" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="390" y1="56" x2="330" y2="84" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="552" y1="56" x2="400" y2="84" stroke="#222" marker-end="url(#f5)"/>
+
+  <rect x="10" y="86" width="100" height="40" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="60" y="104" text-anchor="middle">Mesa de Partes</text>
+  <text x="60" y="119" text-anchor="middle" font-size="11">(OTI)</text>
+  <line x1="110" y1="106" x2="123" y2="106" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+  <rect x="125" y="86" width="295" height="40" rx="6" fill="#f2e7e7" stroke="#711610" stroke-width="2"/>
+  <text x="272" y="104" text-anchor="middle" font-weight="bold">Portal del estudiante</text>
+  <text x="272" y="119" text-anchor="middle" font-size="11">aplicación web instalable, una sola para todos</text>
+  <rect x="460" y="86" width="170" height="40" rx="6" fill="#fff" stroke="#222" stroke-dasharray="5 4"/>
+  <text x="545" y="104" text-anchor="middle">Cuenta institucional</text>
+  <text x="545" y="119" text-anchor="middle">de Google</text>
+  <line x1="420" y1="106" x2="458" y2="106" stroke="#222" marker-end="url(#f5)"/>
+
+  <text x="10" y="150" font-weight="bold" font-size="11">SERVICIOS NUEVOS</text>
+  <line x1="190" y1="126" x2="130" y2="154" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="272" y1="126" x2="300" y2="154" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="360" y1="126" x2="470" y2="154" stroke="#222" marker-end="url(#f5)"/>
+  <rect x="40" y="156" width="170" height="40" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="125" y="174" text-anchor="middle" font-weight="bold">Comedor UNI</text>
+  <text x="125" y="189" text-anchor="middle" font-size="11">reservas, puerta, cupos</text>
+  <rect x="225" y="156" width="170" height="40" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="310" y="174" text-anchor="middle" font-weight="bold">La Burra UNI</text>
+  <text x="310" y="189" text-anchor="middle" font-size="11">buses en vivo, avisos, fallas</text>
+  <rect x="410" y="156" width="220" height="40" rx="6" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="520" y="174" text-anchor="middle" font-weight="bold">Avisos</text>
+  <text x="520" y="189" text-anchor="middle" font-size="11">notificación en el celular y correo</text>
+
+  <line x1="190" y1="196" x2="408" y2="236" stroke="#222" marker-end="url(#f5)"/>
+  <line x1="360" y1="196" x2="408" y2="226" stroke="#222" marker-end="url(#f5)"/>
+  <rect x="410" y="216" width="220" height="44" rx="6" fill="#fff" stroke="#222"/>
+  <text x="520" y="235" text-anchor="middle">Base de datos central</text>
+  <text x="520" y="251" text-anchor="middle" font-size="11">bitácora de accesos y copias diarias</text>
+
+  <text x="10" y="345" font-weight="bold" font-size="11">FILA INFERIOR: SISTEMAS DE LA UNIVERSIDAD Y FUENTES EXTERNAS (punteado: solo lectura, enlace o servicio externo)</text>
+  <rect x="40" y="292" width="170" height="36" rx="5" fill="#fff" stroke="#222" stroke-dasharray="5 4"/><text x="125" y="314" text-anchor="middle">INTRALU / padrón DIRCE</text>
+  <rect x="225" y="292" width="170" height="36" rx="5" fill="#fff" stroke="#222" stroke-dasharray="5 4"/><text x="310" y="314" text-anchor="middle">GPS o celular en el bus</text>
+  <rect x="410" y="292" width="220" height="36" rx="5" fill="#fff" stroke="#222" stroke-dasharray="5 4"/><text x="520" y="314" text-anchor="middle">Mapas de un proveedor externo</text>
+  <line x1="125" y1="292" x2="125" y2="199" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+  <line x1="310" y1="292" x2="310" y2="199" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+  <line x1="170" y1="292" x2="262" y2="199" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+  <line x1="415" y1="292" x2="375" y2="199" stroke="#222" stroke-dasharray="4 3" marker-end="url(#f5)"/>
+</svg>
